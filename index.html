@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vibe Coding — 감각으로 코딩하다</title>
+<style>
+  :root {
+    --bg: #000000;
+    --bg-soft: #070710;
+    --surface: rgba(255, 255, 255, 0.03);
+    --border: rgba(255, 255, 255, 0.07);
+    --text: #f5f5f7;
+    --text-muted: #a1a1aa;
+    --accent: #8b5cf6;
+    --accent-2: #ec4899;
+    --accent-3: #06b6d4;
+    --gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f59e0b 100%);
+    --gradient-cool: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+    --radius: 16px;
+    --max-width: 1200px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR',
+      Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -20%;
+    width: 70%;
+    height: 100%;
+    background: radial-gradient(
+      circle,
+      rgba(139, 92, 246, 0.09) 0%,
+      transparent 60%
+    );
+    z-index: -1;
+    animation: floatGlow 18s ease-in-out infinite;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    right: -20%;
+    width: 70%;
+    height: 100%;
+    background: radial-gradient(
+      circle,
+      rgba(236, 72, 153, 0.07) 0%,
+      transparent 60%
+    );
+    z-index: -1;
+    animation: floatGlow 22s ease-in-out infinite reverse;
+  }
+
+  @keyframes floatGlow {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(10%, 10%); }
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 18px 0;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.6);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .nav.scrolled {
+    border-bottom-color: var(--border);
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .nav-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+  }
+
+  .nav-cta {
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
+  }
+
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+  }
+
+  .hero-inner {
+    max-width: 900px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  .badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 7vw, 5.25rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  /* Word-by-word fade-in for hero headline */
+  .hero h1 .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(30px);
+    filter: blur(8px);
+    animation: wordReveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .hero h1 .word:nth-child(1) { animation-delay: 0.1s; }
+  .hero h1 .word:nth-child(2) { animation-delay: 0.25s; }
+  .hero h1 .word:nth-child(3) { animation-delay: 0.4s; }
+  .hero h1 .word:nth-child(4) { animation-delay: 0.55s; }
+
+  @keyframes wordReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(
+      90deg,
+      #8b5cf6 0%,
+      #ec4899 25%,
+      #f59e0b 50%,
+      #ec4899 75%,
+      #8b5cf6 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+    animation: wordReveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s forwards,
+      gradientShift 6s linear infinite 1.5s;
+    position: relative;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  /* Glow pulse behind gradient word */
+  .hero h1 .grad::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient);
+    filter: blur(40px);
+    opacity: 0.35;
+    z-index: -1;
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.95); }
+    50% { opacity: 0.5; transform: scale(1.05); }
+  }
+
+  /* Blinking cursor after headline */
+  .hero h1 .cursor {
+    display: inline-block;
+    width: 4px;
+    height: 0.9em;
+    background: var(--accent-2);
+    margin-left: 8px;
+    vertical-align: middle;
+    border-radius: 2px;
+    opacity: 0;
+    animation: cursorIn 0.3s 1.4s forwards, blink 1s 1.7s infinite;
+  }
+
+  @keyframes cursorIn {
+    to { opacity: 1; }
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--text-muted);
+    max-width: 640px;
+    margin: 0 auto 40px;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
+
+  .btn-primary {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(139, 92, 246, 0.45);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Floating code card */
+  .code-preview {
+    margin-top: 80px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    text-align: left;
+    transform: perspective(1000px) rotateX(5deg);
+    transition: transform 0.5s ease;
+  }
+
+  .code-preview:hover {
+    transform: perspective(1000px) rotateX(0);
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .code-title {
+    margin-left: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .code-body {
+    padding: 24px;
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .code-body .comment { color: #6b7280; }
+  .code-body .keyword { color: #c084fc; }
+  .code-body .string { color: #fcd34d; }
+  .code-body .fn { color: #60a5fa; }
+  .code-body .var { color: #f472b6; }
+
+  /* Sections */
+  section {
+    padding: 120px 24px;
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    background: var(--gradient-cool);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .section-header h2 {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Feature grid */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .feature {
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+  }
+
+  .feature:hover {
+    transform: translateY(-6px);
+    border-color: rgba(139, 92, 246, 0.4);
+    background: rgba(139, 92, 246, 0.06);
+  }
+
+  .feature-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+
+  .feature h3 {
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .feature p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 32px;
+    position: relative;
+  }
+
+  .step {
+    text-align: center;
+    padding: 24px;
+  }
+
+  .step-number {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+  }
+
+  .step h3 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+
+  .step p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Stats */
+  .stats-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 64px 32px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 32px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* CTA */
+  .cta-section {
+    text-align: center;
+    padding: 120px 24px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .cta-section h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .cta-section p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 32px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  footer .social {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  footer .social a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  footer .social a:hover {
+    color: var(--text);
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal:nth-child(2) { transition-delay: 0.1s; }
+  .reveal:nth-child(3) { transition-delay: 0.2s; }
+  .reveal:nth-child(4) { transition-delay: 0.3s; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: rgba(10, 10, 15, 0.95);
+      backdrop-filter: blur(12px);
+      flex-direction: column;
+      padding: 24px;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-links.open {
+      display: flex;
+    }
+
+    .menu-toggle {
+      display: block;
+    }
+
+    .nav-cta {
+      display: none;
+    }
+
+    section {
+      padding: 80px 20px;
+    }
+
+    .hero {
+      padding: 100px 20px 60px;
+    }
+
+    .code-preview {
+      margin-top: 48px;
+    }
+
+    .stats-section {
+      padding: 40px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="logo">✦ VibeCoding</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">기능</a></li>
+      <li><a href="#how">작동 방식</a></li>
+      <li><a href="#stats">성과</a></li>
+      <li><a href="#cta">시작하기</a></li>
+    </ul>
+    <a href="#cta" class="nav-cta">지금 시작</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="메뉴">☰</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge reveal">
+      <span class="badge-dot"></span>
+      <span>바이브 코딩의 새로운 시대</span>
+    </div>
+    <h1>
+      <span class="word">생각하는</span>
+      <span class="word">속도로</span><br />
+      <span class="word grad">코딩</span><span class="word grad">하세요</span><span class="cursor"></span>
+    </h1>
+    <p class="reveal">
+      바이브 코딩은 자연어로 아이디어를 표현하면 AI가 코드로 변환합니다.
+      타이핑이 아닌 의도를 전달하세요. 그것이 바이브 코딩입니다.
+    </p>
+    <div class="cta-group reveal">
+      <a href="#cta" class="btn btn-primary">무료로 시작하기 →</a>
+      <a href="#how" class="btn btn-secondary">더 알아보기</a>
+    </div>
+
+    <!-- Code preview -->
+    <div class="code-preview reveal">
+      <div class="code-header">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="code-title">vibe-app.js</span>
+      </div>
+      <div class="code-body">
+<span class="comment">// 당신의 한마디가 코드가 됩니다</span><br />
+<span class="keyword">const</span> <span class="var">app</span> = <span class="fn">vibe</span>(<span class="string">"할 일 목록 앱을 만들어줘,</span><br />
+&nbsp;&nbsp;<span class="string">보라색 테마로, 부드러운 애니메이션과 함께"</span>);<br /><br />
+<span class="var">app</span>.<span class="fn">deploy</span>(); <span class="comment">// ✨ 완료</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-header reveal">
+    <span class="section-label">핵심 기능</span>
+    <h2>더 빠르게, 더 스마트하게</h2>
+    <p>코딩의 본질은 문법이 아니라 아이디어입니다. 바이브 코딩이 그 격차를 메웁니다.</p>
+  </div>
+  <div class="features">
+    <div class="feature reveal">
+      <div class="feature-icon">⚡</div>
+      <h3>즉각적인 프로토타이핑</h3>
+      <p>아이디어에서 실행 가능한 앱까지, 단 몇 초. 반복 속도를 10배로 올립니다.</p>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-icon">🎨</div>
+      <h3>자연어 인터페이스</h3>
+      <p>한국어, 영어, 어떤 언어든 괜찮아요. 당신의 말로 명령하세요.</p>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-icon">🧠</div>
+      <h3>문맥 이해 AI</h3>
+      <p>프로젝트 전체를 이해하고 일관된 코드 스타일을 유지합니다.</p>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-icon">🔧</div>
+      <h3>모든 프레임워크 지원</h3>
+      <p>React, Vue, Svelte, Next.js — 원하는 스택으로 바로 생성합니다.</p>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-icon">🚀</div>
+      <h3>원클릭 배포</h3>
+      <p>생성된 앱을 즉시 공유 가능한 URL로 배포하세요. 설정 제로.</p>
+    </div>
+    <div class="feature reveal">
+      <div class="feature-icon">🛡️</div>
+      <h3>안전한 코드 검증</h3>
+      <p>모든 출력은 자동 테스트와 보안 검사를 거칩니다. 믿고 쓰세요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how">
+  <div class="section-header reveal">
+    <span class="section-label">작동 방식</span>
+    <h2>세 단계로 충분합니다</h2>
+    <p>복잡한 설정 없이, 바로 시작하세요.</p>
+  </div>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-number">1</div>
+      <h3>설명하기</h3>
+      <p>만들고 싶은 것을 자연어로 설명하세요. "블로그 만들어줘" 같은 한 줄이면 충분합니다.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">2</div>
+      <h3>다듬기</h3>
+      <p>AI가 생성한 결과를 실시간으로 보면서 피드백을 주세요. 대화하듯 수정합니다.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">3</div>
+      <h3>배포하기</h3>
+      <p>마음에 들면 바로 배포. 코드를 내보내거나 그대로 운영할 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section id="stats">
+  <div class="stats-section reveal">
+    <div class="stats">
+      <div>
+        <span class="stat-value">10x</span>
+        <span class="stat-label">빠른 개발 속도</span>
+      </div>
+      <div>
+        <span class="stat-value">50K+</span>
+        <span class="stat-label">활성 개발자</span>
+      </div>
+      <div>
+        <span class="stat-value">200+</span>
+        <span class="stat-label">지원 라이브러리</span>
+      </div>
+      <div>
+        <span class="stat-value">99.9%</span>
+        <span class="stat-label">가동 시간</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" class="cta-section">
+  <div class="reveal">
+    <h2>이제 당신의 <span class="logo" style="font-size:inherit">바이브</span>를 찾을 시간</h2>
+    <p>무료로 시작하고, 원할 때 업그레이드하세요. 신용카드는 필요 없습니다.</p>
+    <div class="cta-group">
+      <a href="#" class="btn btn-primary">무료로 시작하기 →</a>
+      <a href="#" class="btn btn-secondary">문서 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="social">
+    <a href="#">GitHub</a>
+    <a href="#">Twitter</a>
+    <a href="#">Discord</a>
+    <a href="#">Blog</a>
+  </div>
+  <div>© 2026 VibeCoding. 감각으로 코딩하는 시대를 엽니다.</div>
+</footer>
+
+<script>
+  // Navigation scroll effect
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  });
+
+  // Mobile menu toggle
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+
+  // Close mobile menu on link click
+  navLinks.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+
+  // Scroll reveal animation
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+  // Animate stat values on scroll into view
+  const animateValue = (element, start, end, duration, suffix = '') => {
+    const startTime = performance.now();
+    const step = (currentTime) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.floor(start + (end - start) * eased);
+      element.textContent = value.toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const statsObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const stats = entry.target.querySelectorAll('.stat-value');
+          const values = [
+            { el: stats[0], end: 10, suffix: 'x' },
+            { el: stats[1], end: 50000, suffix: '+' },
+            { el: stats[2], end: 200, suffix: '+' },
+            { el: stats[3], end: 99.9, suffix: '%' },
+          ];
+          values.forEach((v) => {
+            if (!v.el) return;
+            if (v.suffix === '%') {
+              const startTime = performance.now();
+              const step = (t) => {
+                const p = Math.min((t - startTime) / 1500, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                v.el.textContent = (v.end * eased).toFixed(1) + '%';
+                if (p < 1) requestAnimationFrame(step);
+              };
+              requestAnimationFrame(step);
+            } else {
+              animateValue(v.el, 0, v.end, 1500, v.suffix);
+            }
+          });
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
+
+  const statsEl = document.querySelector('.stats-section');
+  if (statsEl) statsObserver.observe(statsEl);
+
+  // Subtle parallax on hero code preview
+  const codePreview = document.querySelector('.code-preview');
+  window.addEventListener('mousemove', (e) => {
+    if (!codePreview) return;
+    const rect = codePreview.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    const x = (e.clientX / window.innerWidth - 0.5) * 6;
+    const y = (e.clientY / window.innerHeight - 0.5) * 6;
+    codePreview.style.transform = `perspective(1000px) rotateX(${5 - y}deg) rotateY(${x}deg)`;
+  });
+</script>
+
+</body>
+</html>
